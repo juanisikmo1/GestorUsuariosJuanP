@@ -1,0 +1,52 @@
+<div class="modal" id="myModal">
+    <div class="modal-dialog">
+        <div class="modal-content">
+
+            <!--Definir el header-->
+            <div class="modal-header">
+                <h4 class="modal-title">Registrar Usuario</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <!--Definir el cuerpo del modal---formulario-->
+            <div class="modal-body">
+                        <form method="POST" action="{{ url_for('guardar_usuario')}}">
+
+                            <div class="mb-3">
+                                <label>Ingresar nombre de Usuario</label>
+                                <input type="text" class="form-control" name="txtusuario" placeholder="Ingrese el usuario">
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Ingresar Contraseña</label>
+                                <input type="password" class="form-control" name="txtcontrasena" placeholder="Ingrese la contraseña">
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Rol</label>
+                                <select class="form-select" name="txtrol">
+                                    <option value="">Seleccione el rol</option>
+                                    <option value="admin">Administrador</option>
+                                    <option value="empleado">Empleado</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label>Documento</label>
+                                <input type="text" class="form-control" name="txtdocumento" placeholder="Ingrese el documento">
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="submit" class="btn btn-success">
+                                    Registrar
+                                </button>
+
+                                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+                                    Cancelar
+                                </button>
+                            </div>
+                        </form>
+            </div>
+        </div>
+    </div>
+</div>
