@@ -25,10 +25,12 @@
                 <button class="btn btn-primary">
                     Ver Usuarios
                 </button>
+                <button class ="btn btn-danger" onclick="window.location.href='/logout'">
+                    Cerrar sesión
+                </button>
             </div>
         </div>
         <div>
-        <a href="/logout" class="btn btn-danger">Cerrar sesión</a>
         {% include 'registrarusu.html' %}
         <!-- mensajeee-->
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -42,6 +44,33 @@
     </div>
 
 {% include 'registrarusu.html' %}
+
+<table class="table table-bordered mt-3">
+    <thead class="table-dark">
+        <tr>
+            <td>ID</td>
+            <td>Usuario</td>
+            <td>Contraseña</td>
+            <td>Rol</td>
+            <td>Opciones</td>
+
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in lista %}
+        <tr>
+            <td>{{ u[0] }}</td>
+            <td>{{ u[1] }}</td>
+            <td>{{ u[2] }}</td>
+            <td>{{ u[3] }}</td>
+            <td>
+                <a href="" class="btn btn-warning btn-sm">Editar</a>
+                <a href="" class="btn btn-danger btn-sm">Eliminar</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
 
 </body>
 </html>

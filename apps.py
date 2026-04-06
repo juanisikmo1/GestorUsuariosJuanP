@@ -17,7 +17,16 @@ def index():
     if 'usuario' not in session:
         return redirect(url_for('mostrar_login'))
     
-    return render_template("index.html", usuario=session['usuario'])
+    con = conectar()
+    cursor = con.cursor()
+
+    sql = "SELECT * FROM usuarios"
+    cursor.execute(sql)
+    lista = cursor.fetchall()
+        
+    return render_template("index.html", usuario=session['usuario'], lista=lista)
+    
+
 
 
 # PROCESAR LOGIN
@@ -49,7 +58,6 @@ def login_form():
     else:
         flash("Usuario o contraseña incorrecta", "danger")
         return redirect(url_for('mostrar_login'))
-
 
 #  LOGOUT
 @apps.route('/logout')
