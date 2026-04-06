@@ -93,6 +93,33 @@ def guardar_usuario():
 
     return redirect(url_for('index'))
 
+#crear una ruta para eliminar usuario tipo empleado
+@apps.route('/eliminar/<int:id>')
+def eliminarusu(id):
+    if 'usuario' not in session:
+        return redirect(url_for('login'))
+
+    con = conectar()
+    cursor = con.cursor()
+
+    #buscar el usuario
+    sql = "SELECT rol FROM usuarios WHERE id_usu = %s"
+    cursor.execute(sql, (id,))
+    usuario = cursor.fetchone()
+
+    #validar el rol de usuario
+    if usuario:
+        rol = usuario[0]
+        if rol == 'admin':
+            flash("No se puede eliminar el administrador", "danger")
+        else:
+            cursor.execute("DELETE FROM usuarios WHERE id_usu = %s", (id,))
+            con.commit()
+            flash("Usuario eliminado correctamente", "success")
+
+    cursor.close()
+    con.close()
+    return redirect(url_for('index'))
 
 if __name__ == '__main__':
     apps.run(debug=True)
