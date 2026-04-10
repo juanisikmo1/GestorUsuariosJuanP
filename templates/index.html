@@ -21,13 +21,11 @@
                 <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#myModal">
                     Registrar Usuario
                 </button>
-
-                <button class="btn btn-primary">
-                    Ver Usuarios
-                </button>
                 <button class ="btn btn-danger" onclick="window.location.href='/logout'">
                     Cerrar sesión
                 </button>
+                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#ModalEmpleado">
+                    Registrar Empleado
             </div>
         </div>
         <div>
@@ -41,9 +39,13 @@
         {% endif %}
         {% endwith %}
         </div>
+        <div>
+        {% include 'registraremple.html' %}
+        </div>
     </div>
 
 {% include 'registrarusu.html' %}
+{% include 'registraremple.html' %}
 
 <table class="table table-bordered mt-3">
     <thead class="table-dark">
@@ -66,6 +68,48 @@
             <td>
                 <a href="" class="btn btn-warning btn-sm">Editar</a>
                 <a href="{{ url_for('eliminarusu', id=u[0]) }}" class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que desea eliminar el usuario?')">Eliminar</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<table class="table table-bordered mt-3">
+    <thead class="table-dark">
+        <tr>
+            <td>ID</td>
+            <td>Documento</td>
+            <td>Nombre</td>
+            <td>Apellido</td>
+            <td>Cargo</td>
+            <td>Salario base</td>
+            <td>Horas extras</td>
+            <td>Bonificación</td>
+            <td>Salud</td>
+            <td>Pension</td>
+            <td>Salario Neto</td>
+            <td>Id departamento</td>
+            <td>Opciones</td>
+        </tr>
+    </thead>
+    <tbody>
+        {% for e in empleados %}
+        <tr>
+            <td>{{ e[0] }}</td>
+            <td>{{ e[1] }}</td>
+            <td>{{ e[2] }}</td>
+            <td>{{ e[3] }}</td>
+            <td>{{ e[4] }}</td>
+            <td>{{ e[5] }}</td>
+            <td>{{ e[6] }}</td>
+            <td>{{ e[7] }}</td>
+            <td>{{ e[8] }}</td>
+            <td>{{ e[9] }}</td>
+            <td>{{ e[10] }}</td>
+            <td>{{ e[11] }}</td>
+            <td>
+                <a href="" class="btn btn-warning btn-sm">Editar</a>
+                <a href="{{ url_for('eliminaremple', id=e[0]) }}" class="btn btn-danger btn-sm" onclick="return confirm('¿Seguro que desea eliminar el empleado?')">Eliminar</a>
             </td>
         </tr>
         {% endfor %}

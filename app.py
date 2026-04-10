@@ -33,5 +33,26 @@ def guardar_usuario():
 
     return redirect('/')
 
+#  GUARDAR EMPLEADO
+@app.route('/guardar_empleado', methods=['POST'])
+def guardar_empleado():
+
+    nombre = request.form['txtnombre']
+    apellido = request.form['txtapellido']
+    documento = request.form['txtdocumento']
+    cargo = request.form['txcargo']
+    horasextras = request.form['txthorasextras']
+    bonificacion = request.form['txtbonificacion']
+    area = request.form['txtarea']
+
+    con = conectar()
+    cursor = con.cursor()
+
+    sql = "INSERT INTO empleados (nombre, apellido, documento, cargo, horas_extras, bonificacion, area) VALUES (%s, %s, %s, %s, %s, %s, %s)"
+    values = (nombre, apellido, documento, cargo, horasextras, bonificacion, area)
+    
+    cursor.execute(sql, values)
+    con.commit()
+
 if __name__ == '__main__':
     app.run(debug=True)

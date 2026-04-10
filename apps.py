@@ -23,11 +23,12 @@ def index():
     sql = "SELECT * FROM usuarios"
     cursor.execute(sql)
     lista = cursor.fetchall()
-        
-    return render_template("index.html", usuario=session['usuario'], lista=lista)
-    
 
+    sql = "SELECT * FROM empleados"
+    cursor.execute(sql)
+    empleados = cursor.fetchall()
 
+    return render_template("index.html", usuario=session['usuario'], lista=lista, empleados=empleados)
 
 # PROCESAR LOGIN
 @apps.route('/login', methods=["POST"])
@@ -120,6 +121,68 @@ def eliminarusu(id):
     cursor.close()
     con.close()
     return redirect(url_for('index'))
+
+#  GUARDAR EMPLEADO
+@apps.route('/guardar_empleado', methods=['POST'])
+def guardar_empleado():
+
+    nombre = request.form['txtnombre']
+    apellido = request.form['txtapellido']
+    documento = request.form['txtdocumento']
+    cargo = request.form['txcargo']
+    horasextras = int(request.form['txthorasextras'])
+    bonificacion = float(request.form['txtbonificacion'])
+    id_dep = request.form['txtarea']
+
+    #salario base
+    if cargo.lower() == "gerente":
+        salariobase = 5000000
+    elif cargo.lower() == "administrador":
+        salariobase = 3500000
+    elif cargo.lower() == "contador":
+        salariobase = 2800000
+    else:
+        salariobase = 1800000
+
+    totalextras = horasextras * 3000
+    salariobru = salariobase + totalextras + bonificacion
+    salud = salariobru * 0.04
+    pension = salariobru * 0.04
+    salarioneto = salariobru - salud - pension
+
+
+    con = conectar()
+    cursor = con.cursor()
+
+    cursor.execute("SELECT * FROM empleados WHERE documento = %s", (documento,))
+    existente = cursor.fetchone()
+
+    if existente:
+        flash("Empleado con este documento ya existe", "warning")
+    else:
+        cursor.execute("""INSERT INTO empleados (documento, nombre, apellido, cargo, salariobase, horasextras, bonificacion, salud, pension, salarioneto, id_dep)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """, (documento, nombre, apellido, cargo, salariobase, horasextras, bonificacion, int(salud), int(pension), int(salarioneto), id_dep))
+
+        con.commit()
+        flash("Empleado registrado correctamente", "success")
+
+    return redirect(url_for('index'))
+
+#eliminar empleado
+
+@apps.route('/eliminaremple/<int:id>')
+def eliminaremple(id):
+    con = conectar()
+    cursor = con.cursor()
+    
+    
+    cursor.execute("DELETE FROM empleados WHERE id = %s", (id,))
+    con.commit()
+    flash("Empleado eliminado correctamente", "success")
+    cursor.close()
+    con.close()
+    return redirect(url_for("index"))
 
 if __name__ == '__main__':
     apps.run(debug=True)
