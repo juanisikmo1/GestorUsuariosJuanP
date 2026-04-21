@@ -98,7 +98,7 @@ def guardar_usuario():
 @apps.route('/eliminar/<int:id>')
 def eliminarusu(id):
     if 'usuario' not in session:
-        return redirect(url_for('login'))
+        return redirect(url_for('mostrar_login'))
 
     con = conectar()
     cursor = con.cursor()
@@ -176,13 +176,123 @@ def eliminaremple(id):
     con = conectar()
     cursor = con.cursor()
     
+    cursor.execute("SELECT documento FROM empleados WHERE id = %s", (id,))
+    empleado = cursor.fetchone()
+    if empleado:
+        documento = empleado[0]
     
-    cursor.execute("DELETE FROM empleados WHERE id = %s", (id,))
-    con.commit()
-    flash("Empleado eliminado correctamente", "success")
+    
+        cursor.execute("DELETE FROM empleados WHERE id = %s", (id,))
+        cursor.execute("DELETE FROM usuarios WHERE documento = %s", (documento,))
+        con.commit()
+        flash("Empleado eliminado correctamente", "success")
+        
     cursor.close()
     con.close()
     return redirect(url_for("index"))
+
+
+#editar usuarios
+
+@apps.route('/editarusu/<int:id>')
+def editarusu(id):
+
+    if 'usuario' not in session:
+        return redirect(url_for('mostrar_login'))
+    
+    con = conectar()
+    cursor = con.cursor()
+
+    sql1 = "SELECT * FROM usuarios WHERE id_usu = %s"
+    cursor.execute(sql1, (id,))
+    usuario = cursor.fetchone()
+
+    cursor.close()
+    con.close()
+
+    return render_template("editarusuario.html", usu=usuario)
+
+#actualizar la información del formulario
+@apps.route('/actualizar_usuario', methods=['POST'])
+def actualizar_usuarios():
+
+    id = request.form['id']
+    usuario = request.form['txtusuario']
+    password = request.form['txtpassword']
+
+    con = conectar()
+    cursor = con.cursor()
+
+    sqla = "UPDATE usuarios SET usuario=%s, password=%s WHERE id_usu=%s"
+    cursor.execute(sqla, (usuario, password, id))
+    con.commit()
+
+    cursor.close()
+    con.close()
+
+    flash("Usuario actualizado correctamente", "success")
+    return redirect(url_for('index'))
+
+#editar empleados
+
+@apps.route('/editaremple/<int:id>')
+def editaremple(id):
+
+    if 'usuario' not in session:
+        return redirect(url_for('mostrar_login'))
+
+    con = conectar()
+    cursor = con.cursor()
+
+    cursor.execute("SELECT * FROM empleados WHERE id = %s", (id,))
+    empleado = cursor.fetchone()
+
+    cursor.close()
+    con.close()
+
+    return render_template("editarempleado.html", emp=empleado)
+
+#actualizar la información del formulario
+@apps.route('/actualizar_empleado', methods=['POST'])
+def actualizar_empleados():
+
+    id = request.form['id']
+    nombre = request.form['txtnombre']
+    apellido = request.form['txtapellido']
+    cargo = request.form['txtcargo']
+    horasextras = int(request.form['txthorasextras'])
+    bonificacion = float(request.form['txtbonificacion'])
+    id_dep = request.form['txtid_dep']
+
+    # 🔹 recalcular salario base
+    if cargo.lower() == "gerente":
+        salariobase = 5000000
+    elif cargo.lower() == "administrador":
+        salariobase = 3500000
+    elif cargo.lower() == "contador":
+        salariobase = 2800000
+    else:
+        salariobase = 1800000
+
+    totalextras = horasextras * 3000
+    salariobru = salariobase + totalextras + bonificacion
+    salud = salariobru * 0.04
+    pension = salariobru * 0.04
+    salarioneto = salariobru - salud - pension
+
+
+    con = conectar()
+    cursor = con.cursor()
+
+    sqle = "UPDATE empleados SET nombre=%s, apellido=%s, cargo=%s, horasextras=%s, bonificacion=%s, id_dep=%s, salarioneto=%s WHERE id=%s"
+    cursor.execute(sqle, (nombre, apellido, cargo, horasextras, bonificacion, id_dep, salarioneto, id))
+    con.commit()
+
+    cursor.close()
+    con.close()
+
+    flash("Empleado actualizado correctamente", "success")
+    return redirect(url_for('index'))
 
 if __name__ == '__main__':
     apps.run(debug=True)

@@ -2,6 +2,11 @@ drop database empresa;
 create database empresa;
 use empresa;
 
+create table departamentos(
+id_area int auto_increment primary key,
+area varchar(50) not null
+);
+
 create table empleados(
 id int auto_increment primary key,
 documento varchar(50) unique not null,
@@ -16,11 +21,6 @@ pension decimal(10,2),
 salarioneto decimal(10,2),
 id_dep int,
 foreign key (id_dep)references departamentos(id_area)
-);
-
-create table departamentos(
-id_area int auto_increment primary key,
-area varchar(50) not null
 );
 
 create table usuarios(
